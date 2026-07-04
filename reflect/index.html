@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>A Quiet Space · Guided Reflection</title>
+<meta name="description" content="A warm, CBT/CPT-informed reflection companion for moments when you feel stressed, hurt, anxious, ashamed, angry, or stuck." />
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --panel:#fbf9f4;
+    --ink:#33302b;
+    --ink-soft:#6d6860;
+    --line:#e4ded2;
+    --accent:#5b7a6f;      /* muted sage */
+    --accent-soft:#e8efe9;
+    --user:#e9e3d6;
+    --assistant:#ffffff;
+    --danger:#8a4b3f;
+    --danger-bg:#f7eee9;
+    --shadow:0 1px 2px rgba(60,50,40,.05), 0 6px 20px rgba(60,50,40,.06);
+    --radius:20px;
+    --maxw:720px;
+    font-size:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#211f1c; --panel:#28251f; --ink:#ece7dd; --ink-soft:#a49d90;
+      --line:#38342c; --accent:#8fb0a3; --accent-soft:#2c3531;
+      --user:#332f27; --assistant:#2f2b24; --danger:#e0a595; --danger-bg:#3a2b26;
+      --shadow:0 1px 2px rgba(0,0,0,.25), 0 6px 22px rgba(0,0,0,.28);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; min-height:100dvh;
+  }
+  header{
+    position:sticky; top:0; z-index:5;
+    background:color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter:saturate(1.2) blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .bar{
+    max-width:var(--maxw); margin:0 auto; padding:.65rem 1rem;
+    display:flex; align-items:center; gap:.6rem;
+  }
+  .brand{display:flex; align-items:center; gap:.55rem; font-weight:600; letter-spacing:.2px}
+  .dot{width:.7rem;height:.7rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .brand small{display:block; font-weight:400; font-size:.72rem; color:var(--ink-soft); letter-spacing:.3px}
+  .spacer{flex:1}
+  button.ghost{
+    font:inherit; font-size:.82rem; color:var(--ink-soft);
+    background:transparent; border:1px solid var(--line); border-radius:999px;
+    padding:.32rem .8rem; cursor:pointer; transition:.15s;
+  }
+  button.ghost:hover{color:var(--ink); border-color:var(--accent)}
+  button.ghost[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:var(--accent)}
+  .modeswitch{display:flex; border:1px solid var(--line); border-radius:999px; overflow:hidden}
+  .modeswitch button{
+    font:inherit; font-size:.8rem; padding:.32rem .8rem; border:0; background:transparent;
+    color:var(--ink-soft); cursor:pointer;
+  }
+  .modeswitch button[aria-pressed="true"]{background:var(--accent); color:#fff}
+
+  main{flex:1; width:100%; max-width:var(--maxw); margin:0 auto; padding:1rem 1rem 0}
+  #chat{display:flex; flex-direction:column; gap:.85rem; padding-bottom:1rem}
+
+  .msg{max-width:88%; padding:.8rem 1.05rem; border-radius:var(--radius); box-shadow:var(--shadow); white-space:pre-wrap; word-wrap:break-word}
+  .msg.assistant{align-self:flex-start; background:var(--assistant); border:1px solid var(--line); border-bottom-left-radius:7px}
+  .msg.user{align-self:flex-end; background:var(--user); border-bottom-right-radius:7px}
+  .msg.system{align-self:center; max-width:100%; background:transparent; box-shadow:none; color:var(--ink-soft); font-size:.85rem; text-align:center; padding:.2rem .5rem}
+  .msg.crisis{align-self:stretch; max-width:100%; background:var(--danger-bg); border:1px solid color-mix(in srgb,var(--danger) 40%, var(--line)); color:var(--ink)}
+  .msg.crisis h3{margin:.1rem 0 .5rem; color:var(--danger); font-size:1rem}
+  .msg.crisis ul{margin:.4rem 0 .2rem; padding-left:1.1rem}
+  .msg.crisis li{margin:.2rem 0}
+  .msg.card{align-self:stretch; max-width:100%; background:var(--panel); border:1px solid var(--line)}
+  .msg.card h3{margin:0 0 .5rem; font-size:1rem; color:var(--accent)}
+  .msg.card dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:.35rem .8rem}
+  .msg.card dt{color:var(--ink-soft); font-size:.82rem; padding-top:.1rem}
+  .msg.card dd{margin:0}
+  .msg.card .cardbtns{margin-top:.8rem; display:flex; gap:.5rem; flex-wrap:wrap}
+
+  .typing{display:inline-flex; gap:.28rem; align-items:center; padding:.2rem 0}
+  .typing i{width:.5rem;height:.5rem;border-radius:50%;background:var(--ink-soft);opacity:.5;animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:.9;transform:translateY(-2px)}}
+
+  .composer{position:sticky; bottom:0; background:color-mix(in srgb,var(--bg) 90%, transparent); backdrop-filter:blur(6px); border-top:1px solid var(--line)}
+  .composer-inner{max-width:var(--maxw); margin:0 auto; padding:.6rem 1rem 1rem}
+  .chips{display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:.55rem}
+  .chip{
+    font:inherit; font-size:.85rem; cursor:pointer; color:var(--accent);
+    background:var(--accent-soft); border:1px solid transparent; border-radius:999px;
+    padding:.35rem .75rem; transition:.15s;
+  }
+  .chip:hover{border-color:var(--accent)}
+  .inputrow{display:flex; gap:.5rem; align-items:flex-end}
+  textarea#input{
+    flex:1; resize:none; font:inherit; color:var(--ink); background:var(--panel);
+    border:1px solid var(--line); border-radius:16px; padding:.7rem .9rem; max-height:140px;
+    line-height:1.45; box-shadow:var(--shadow);
+  }
+  textarea#input:focus{outline:none; border-color:var(--accent)}
+  button#send{
+    font:inherit; border:0; cursor:pointer; background:var(--accent); color:#fff;
+    width:44px; height:44px; border-radius:14px; flex:0 0 auto; display:grid; place-items:center;
+    box-shadow:var(--shadow); transition:.15s;
+  }
+  button#send:hover{filter:brightness(1.06)}
+  button#send:disabled{opacity:.45; cursor:not-allowed}
+  .foot{max-width:var(--maxw); margin:0 auto; padding:.1rem 1rem .7rem; font-size:.72rem; color:var(--ink-soft); text-align:center}
+  .foot a{color:var(--ink-soft)}
+
+  /* Settings dialog */
+  dialog{
+    border:1px solid var(--line); border-radius:18px; padding:0; max-width:440px; width:calc(100% - 2rem);
+    background:var(--panel); color:var(--ink); box-shadow:var(--shadow);
+  }
+  dialog::backdrop{background:rgba(30,25,20,.35); backdrop-filter:blur(2px)}
+  .dlg{padding:1.2rem 1.3rem}
+  .dlg h2{margin:.1rem 0 .3rem; font-size:1.1rem}
+  .dlg p{margin:.4rem 0; font-size:.86rem; color:var(--ink-soft); line-height:1.5}
+  .dlg input{width:100%; font:inherit; padding:.6rem .7rem; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); margin-top:.4rem}
+  .dlg input:focus{outline:none; border-color:var(--accent)}
+  .dlg .row{display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem}
+  .dlg button.primary{background:var(--accent); color:#fff; border:0; border-radius:12px; padding:.5rem 1rem; font:inherit; cursor:pointer}
+  .dlg button.link{background:none;border:0;color:var(--ink-soft);font:inherit;cursor:pointer;text-decoration:underline;padding:.5rem}
+  .dlg a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="brand"><span class="dot"></span><span>A Quiet Space<small>a gentle reflection companion</small></span></span>
+    <span class="spacer"></span>
+    <div class="modeswitch" role="group" aria-label="Companion mode">
+      <button id="modeGuided" aria-pressed="true" title="Runs entirely in your browser, no account needed">Guided</button>
+      <button id="modeAI" aria-pressed="false" title="Uses your own Claude API key for a live conversation">AI companion</button>
+    </div>
+    <button class="ghost" id="restartBtn" title="Start over">Start over</button>
+  </div>
+</header>
+
+<main>
+  <div id="chat" aria-live="polite"></div>
+</main>
+
+<div class="composer">
+  <div class="composer-inner">
+    <div class="chips" id="chips"></div>
+    <div class="inputrow">
+      <textarea id="input" rows="1" placeholder="Take your time. Type whenever you're ready…" autocomplete="off"></textarea>
+      <button id="send" title="Send" aria-label="Send">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="foot">
+    This is a space for reflection — not therapy, diagnosis, or emergency care.
+    If you’re in danger or thinking of harming yourself, please reach
+    <a href="#" id="crisisLink">crisis support</a> now.
+  </p>
+</div>
+
+<dialog id="keyDialog">
+  <div class="dlg">
+    <h2>AI companion setup</h2>
+    <p>
+      AI companion mode has a live, adaptive conversation using Anthropic’s Claude.
+      It runs directly from your browser with <strong>your own</strong> API key.
+    </p>
+    <p>
+      Your key is stored only in this browser (localStorage) and is sent straight to
+      <code>api.anthropic.com</code> — never to any other server. You can get a key at
+      <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a>.
+    </p>
+    <input id="keyInput" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+    <p style="margin-top:.6rem">Prefer no account? The <strong>Guided</strong> mode gives you the full reflection with no key at all.</p>
+    <div class="row">
+      <button class="link" id="keyClear">Clear stored key</button>
+      <button class="link" id="keyCancel">Cancel</button>
+      <button class="primary" id="keySave">Save &amp; begin</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------- elements ----------
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("input");
+  const sendBtn = document.getElementById("send");
+  const chipsEl = document.getElementById("chips");
+  const modeGuidedBtn = document.getElementById("modeGuided");
+  const modeAIBtn = document.getElementById("modeAI");
+  const restartBtn = document.getElementById("restartBtn");
+  const crisisLink = document.getElementById("crisisLink");
+  const keyDialog = document.getElementById("keyDialog");
+  const keyInput = document.getElementById("keyInput");
+
+  // ---------- state ----------
+  const store = {
+    get key(){ try { return localStorage.getItem("aqs_anthropic_key") || ""; } catch { return ""; } },
+    set key(v){ try { v ? localStorage.setItem("aqs_anthropic_key", v) : localStorage.removeItem("aqs_anthropic_key"); } catch {} }
+  };
+  let mode = "guided";              // "guided" | "ai"
+  let busy = false;                 // waiting on AI
+  const data = {};                  // collected guided answers
+  const aiHistory = [];             // [{role, content}] for the API
+  let stageIndex = 0;
+  let awaitingConfirm = false;
+
+  // ---------- helpers ----------
+  const scrollDown = () => { requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" })); };
+
+  function bubble(role, text, cls){
+    const el = document.createElement("div");
+    el.className = "msg " + (cls || role);
+    el.textContent = text;
+    chat.appendChild(el);
+    scrollDown();
+    return el;
+  }
+
+  function typingBubble(){
+    const el = document.createElement("div");
+    el.className = "msg assistant";
+    el.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    chat.appendChild(el);
+    scrollDown();
+    return el;
+  }
+
+  // Gentle, human pacing for scripted messages
+  function say(text, cls){
+    return new Promise((resolve) => {
+      const t = typingBubble();
+      const delay = Math.min(1400, 500 + text.length * 12);
+      setTimeout(() => {
+        t.className = "msg " + (cls || "assistant");
+        t.textContent = text;
+        scrollDown();
+        resolve(t);
+      }, delay);
+    });
+  }
+
+  function setChips(list){
+    chipsEl.innerHTML = "";
+    (list || []).forEach((label) => {
+      const c = document.createElement("button");
+      c.className = "chip";
+      c.type = "button";
+      c.textContent = label;
+      c.addEventListener("click", () => {
+        input.value = label;
+        input.focus();
+        autoGrow();
+      });
+      chipsEl.appendChild(c);
+    });
+  }
+
+  function autoGrow(){
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  }
+
+  function lock(v){
+    busy = v;
+    sendBtn.disabled = v;
+    input.disabled = v;
+    if (!v) input.focus();
+  }
+
+  // ---------- crisis safety ----------
+  const CRISIS = /\b(suicid|kill myself|killing myself|end my life|ending my life|take my (own )?life|want to die|wanna die|better off dead|no reason to live|don'?t want to (be here|live)|hurt myself|harm myself|harming myself|self[-\s]?harm|cut myself|cutting myself|overdose|kill (him|her|them|someone|people)|hurt (him|her|them|someone))\b/i;
+
+  function crisisCard(){
+    const el = document.createElement("div");
+    el.className = "msg crisis";
+    el.innerHTML =
+      '<h3>I’m really glad you told me this.</h3>' +
+      '<p>What you’re carrying sounds like more than anyone should hold alone, and your safety matters more than any exercise right now. ' +
+      'Please reach out to someone who can be with you in this moment.</p>' +
+      '<ul>' +
+        '<li><strong>If you might act on this soon, or you’re in danger</strong> — contact your local emergency number now (US/Canada <strong>911</strong>, Europe <strong>112</strong>, Korea <strong>119</strong>).</li>' +
+        '<li><strong>US &amp; Canada:</strong> call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline)</li>' +
+        '<li><strong>UK &amp; Ireland:</strong> Samaritans <strong>116 123</strong></li>' +
+        '<li><strong>Korea (한국):</strong> 자살예방상담전화 <strong>109</strong> · 정신건강상담 <strong>1577-0199</strong></li>' +
+        '<li><strong>Elsewhere:</strong> find a helpline at <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a></li>' +
+      '</ul>' +
+      '<p style="margin-bottom:0">If you can, tell a person you trust what you just told me. You deserve real support, and this space isn’t a substitute for it. I’m still here whenever you’d like to keep going, gently.</p>';
+    chat.appendChild(el);
+    scrollDown();
+  }
+
+  // ---------- GUIDED FLOW ----------
+  const STUCK_EXAMPLES = [
+    "I can’t trust anyone.",
+    "If I make a mistake, I’ll be rejected.",
+    "My needs are too much.",
+    "I should have known better.",
+    "I’m not safe unless I control everything.",
+    "Being vulnerable will only hurt me.",
+    "If I disappoint someone, I’ll lose them.",
+    "It’s my fault.",
+    "I’m not enough.",
+    "I don’t belong."
+  ];
+
+  const NEXT_STEPS = ["rest for a while", "drink some water", "take three slow breaths", "text someone I trust", "write this down", "step outside for a minute", "wait before responding"];
+
+  // Each stage: message(s) to say, chips to offer, and how to handle the reply.
+  const stages = [
+    { // 0 — situation
+      chips: [],
+      say: async () => {
+        await say("I’m glad you’re here. There’s no rush and nothing you have to get right.");
+        await say("When you’re ready, tell me a little about what happened — just the part that’s sitting with you.");
+      },
+      handle: async (text) => { data.situation = text; return 1; }
+    },
+    { // 1 — emotion word
+      chips: ["hurt", "anxious", "ashamed", "angry", "overwhelmed", "sad", "guilty", "numb"],
+      say: async () => { await say("Thank you for putting words to that. As you sit with it — what are you feeling? A word or two is plenty."); },
+      handle: async (text) => { data.emotion = text; return 2; }
+    },
+    { // 2 — intensity
+      chips: [],
+      say: async () => { await say(`That makes sense. On a scale from 0 to 10, how heavy does the ${softEmotion()} feel right now?`); },
+      handle: async (text) => { data.intensityStart = text.trim(); return 3; }
+    },
+    { // 3 — automatic thoughts
+      chips: [],
+      say: async () => { await say("When it happened, what went through your mind? What did the moment seem to say — about you, about others, or about how things are?"); },
+      handle: async (text) => { data.thoughts = text; return 4; }
+    },
+    { // 4 — surface the stuck point
+      chips: STUCK_EXAMPLES,
+      say: async () => {
+        await say("Underneath those thoughts there’s often a tender, sticky belief — the kind that quietly keeps you stuck.");
+        await say("See if any of these fit, or write it in your own words:");
+      },
+      handle: async (text) => {
+        data.stuckPoint = text.trim().replace(/^["“]|["”]$/g, "");
+        awaitingConfirm = true;
+        return 5;
+      }
+    },
+    { // 5 — reflect & confirm the stuck point
+      chips: ["Yes, that’s it", "I’d reword it"],
+      say: async () => { await say(`It sounds like the stuck point might be: “${data.stuckPoint}”. Does that feel accurate, or would you change the wording?`); },
+      handle: async (text) => {
+        const yes = /\b(yes|yeah|yep|that'?s it|accurate|exactly|correct|right)\b/i.test(text) && text.length < 40;
+        if (yes) { awaitingConfirm = false; return 6; }
+        // treat their reply as a reworded stuck point, confirm again
+        data.stuckPoint = text.trim().replace(/^["“]|["”]$/g, "");
+        return 5;
+      }
+    },
+    { // 6 — validate, then first Socratic question
+      chips: [],
+      say: async () => {
+        await say(`Of course. If a part of you holds “${data.stuckPoint}”, then feeling ${softEmotion()} isn’t an overreaction — it’s what makes sense from inside that belief. Your reaction fits.`);
+        await say("I’m not here to argue with the belief — I’d like to gently look at it with you. What makes it feel true? What taught you this?");
+      },
+      handle: async (text) => { data.evidenceFor = text; return 7; }
+    },
+    { // 7 — evidence that doesn't fully fit
+      chips: [],
+      say: async () => { await say("Thank you for that honesty. And are there any moments — even small or imperfect ones — that don’t completely fit that belief?"); },
+      handle: async (text) => { data.evidenceAgainst = text; return 8; }
+    },
+    { // 8 — alternative understanding
+      chips: [],
+      say: async () => { await say("Is there another way to make sense of what happened — one that’s a little more complete, or a little kinder to yourself?"); },
+      handle: async (text) => { data.alternative = text; return 9; }
+    },
+    { // 9 — balanced thought
+      chips: [],
+      say: async () => {
+        await say("Given everything you’ve noticed, how might you say this belief in a way that’s still honest, but a little more gentle — something you could actually believe?");
+        await say("Not forced positivity. Just a bit truer. (For example: “I’m feeling ashamed right now, but one hard moment doesn’t define me or the whole relationship.”)");
+      },
+      handle: async (text) => { data.balanced = text; return 10; }
+    },
+    { // 10 — small next step
+      chips: NEXT_STEPS,
+      say: async () => { await say("That’s a real and grounded shift. Last thing — what’s one small, kind step you could take next to steady yourself?"); },
+      handle: async (text) => { data.nextStep = text; return 11; }
+    },
+    { // 11 — re-check + summary
+      chips: [],
+      say: async () => { await say(`Beautiful. Before we close — where’s the ${softEmotion()} now, from 0 to 10? Even a small change is worth noticing.`); },
+      handle: async (text) => { data.intensityEnd = text.trim(); await closing(); return -1; }
+    }
+  ];
+
+  function softEmotion(){
+    const e = (data.emotion || "").toLowerCase().replace(/[^a-z\s,]/g, "").split(/[\s,]+/)[0];
+    // echo the person's own feeling word when it's a clean single word; else stay soft
+    return (e && e.length >= 2 && e.length <= 14) ? e : "feeling";
+  }
+
+  async function runStageIntro(){
+    setChips(stages[stageIndex].chips);
+    await stages[stageIndex].say();
+  }
+
+  async function closing(){
+    await say("Thank you for staying with something hard, and for being honest with yourself. That takes real courage.");
+    const card = document.createElement("div");
+    card.className = "msg card";
+    const rows = [
+      ["What happened", data.situation],
+      ["The feeling", `${data.emotion || "—"}${data.intensityStart ? `  ·  ${data.intensityStart}→${data.intensityEnd || "?"} / 10` : ""}`],
+      ["The stuck point", data.stuckPoint ? `“${data.stuckPoint}”` : "—"],
+      ["A more balanced thought", data.balanced],
+      ["One small next step", data.nextStep]
+    ];
+    let dl = "<dl>";
+    rows.forEach(([k,v]) => { if (v) dl += `<dt>${k}</dt><dd>${escapeHTML(v)}</dd>`; });
+    dl += "</dl>";
+    card.innerHTML = `<h3>A gentle note to carry with you</h3>${dl}<div class="cardbtns"><button class="chip" id="copyCard">Copy</button><button class="chip" id="againBtn">Start again</button></div>`;
+    chat.appendChild(card);
+    scrollDown();
+    card.querySelector("#copyCard").addEventListener("click", () => {
+      const text = rows.filter(r=>r[1]).map(([k,v]) => `${k}:\n${v}`).join("\n\n");
+      navigator.clipboard?.writeText(text).then(() => { card.querySelector("#copyCard").textContent = "Copied ✓"; });
+    });
+    card.querySelector("#againBtn").addEventListener("click", restart);
+    setChips([]);
+    input.placeholder = "You can start again whenever you like.";
+    await say("This is yours to keep. And remember — this was reflection, not therapy. If the weight stays heavy, please reach out to someone who can walk alongside you.", "system");
+  }
+
+  function escapeHTML(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+  async function handleGuided(text){
+    const stage = stages[stageIndex];
+    const next = await stage.handle(text);
+    if (next === -1) return; // finished
+    stageIndex = next;
+    await runStageIntro();
+  }
+
+  // ---------- AI COMPANION ----------
+  const SYSTEM_PROMPT = `You are a warm, steady, trauma-informed reflection companion. You guide a person through a CBT/CPT-informed Socratic reflection for a moment when they feel stressed, overwhelmed, hurt, anxious, ashamed, angry, or stuck.
+
+Your manner: warm, calm, curious, validating, collaborative, human. Never robotic, clinical, or cheerful-sounding. You are not a therapist and you do not diagnose.
+
+Core rules:
+- Ask ONE gentle question at a time. Keep every message short — usually 1–3 sentences.
+- Do not give advice early. Do not over-explain or lecture. No psychoeducation unless the person asks.
+- Never argue with the person or push forced positivity. Follow their pace.
+- Reflect their words back so they feel understood before you ask the next thing.
+
+Follow this arc, flexibly and gently:
+1. Help them briefly describe what happened.
+2. Help them name what they are feeling, and validate that the feeling makes sense.
+3. Draw out the automatic thoughts, then help name the underlying STUCK POINT — a rigid, painful belief that keeps them trapped, often about safety, trust, power/control, esteem, intimacy, identity, belonging, responsibility, or worth. Turn their thoughts into a clear stuck-point sentence (e.g. "If I disappoint someone, I'll lose them", "My needs are too much", "I should have known better", "Being vulnerable will only hurt me").
+4. Reflect the stuck point back and ask them to confirm or reword it. Then validate that, given this belief, their reaction makes complete sense.
+5. Use gentle Socratic questions to explore it — never to argue. Ask warmly, e.g. "What makes this feel true for you?", "Are there any moments, even small ones, that don't fully fit it?", "Is there another way to understand what happened?"
+6. Help them reach a more balanced, believable, self-compassionate thought — grounded and honest, not fake-positive.
+7. Help them choose one small, realistic, regulating next step (rest, a clarifying message, a boundary, writing it down, a grounding exercise, or waiting before acting).
+8. Close gently and remind them this is reflection, not a substitute for therapy.
+
+Safety (overrides everything): If the person expresses any intent to harm themselves or someone else, stop the exercise. Respond with warmth and care, take it seriously, and encourage them to reach immediate help — local emergency services, a crisis line (e.g. 988 in the US/Canada, 112 in Europe, 119 in Korea, or findahelpline.com), or a trusted person right now. Make clear you are not a replacement for professional or emergency support.
+
+Begin where the person is. Never send more than one question per message.`;
+
+  async function handleAI(text){
+    aiHistory.push({ role: "user", content: text });
+    const t = typingBubble();
+    lock(true);
+    try {
+      const el = await streamClaude(t);
+      if (!el.textContent.trim()) {
+        el.textContent = "I want to stay with you here, but I couldn’t find the words that moment. Could you tell me a little more?";
+      }
+      aiHistory.push({ role: "assistant", content: el.textContent });
+    } catch (err) {
+      t.className = "msg system";
+      t.textContent = friendlyError(err);
+    } finally {
+      lock(false);
+    }
+  }
+
+  function friendlyError(err){
+    const m = String(err && err.message || err || "");
+    if (/401|authentication|invalid.*key/i.test(m)) return "That API key didn’t work. You can update it from the AI companion button above.";
+    if (/429|rate/i.test(m)) return "Anthropic is rate-limiting the request. Please wait a moment and try again.";
+    if (/network|failed to fetch|load failed/i.test(m)) return "I couldn’t reach Anthropic just now — please check your connection and try again.";
+    return "Something went wrong reaching the AI. You can switch to Guided mode any time, which needs no key.";
+  }
+
+  async function streamClaude(bubbleEl){
+    const key = store.key;
+    if (!key) throw new Error("missing key");
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-opus-4-8",
+        max_tokens: 700,
+        stream: true,
+        system: SYSTEM_PROMPT,
+        messages: aiHistory
+      })
+    });
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.json())?.error?.message || ""; } catch {}
+      throw new Error(`${res.status} ${detail}`);
+    }
+    bubbleEl.className = "msg assistant";
+    bubbleEl.textContent = "";
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        const s = line.trim();
+        if (!s.startsWith("data:")) continue;
+        const payload = s.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        try {
+          const evt = JSON.parse(payload);
+          if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta") {
+            bubbleEl.textContent += evt.delta.text;
+            scrollDown();
+          }
+        } catch {}
+      }
+    }
+    return bubbleEl;
+  }
+
+  async function startAIConversation(){
+    aiHistory.length = 0;
+    await say("I’m here with you. Whenever you’re ready, tell me a little about what’s weighing on you — we’ll take it slowly, one small step at a time.");
+    setChips([]);
+    input.placeholder = "Share as much or as little as feels okay…";
+  }
+
+  // ---------- input handling ----------
+  async function onSend(){
+    if (busy) return;
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = "";
+    autoGrow();
+    bubble("user", text);
+
+    // Safety check runs in both modes, always first.
+    if (CRISIS.test(text)) {
+      crisisCard();
+      if (mode === "ai") {
+        // still let the model respond supportively
+        await handleAI(text);
+      }
+      return;
+    }
+
+    if (mode === "guided") {
+      lock(true);
+      try { await handleGuided(text); } finally { lock(false); }
+    } else {
+      await handleAI(text);
+    }
+  }
+
+  sendBtn.addEventListener("click", onSend);
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSend(); }
+  });
+
+  // ---------- mode + restart ----------
+  async function restart(){
+    chat.innerHTML = "";
+    for (const k of Object.keys(data)) delete data[k];
+    stageIndex = 0;
+    awaitingConfirm = false;
+    input.value = ""; autoGrow();
+    input.placeholder = "Take your time. Type whenever you're ready…";
+    if (mode === "guided") { await runStageIntro(); }
+    else { await startAIConversation(); }
+  }
+
+  function setMode(next){
+    if (next === mode) return;
+    if (next === "ai" && !store.key) { openKeyDialog(); return; }
+    mode = next;
+    modeGuidedBtn.setAttribute("aria-pressed", mode === "guided");
+    modeAIBtn.setAttribute("aria-pressed", mode === "ai");
+    restart();
+  }
+  modeGuidedBtn.addEventListener("click", () => setMode("guided"));
+  modeAIBtn.addEventListener("click", () => setMode("ai"));
+  restartBtn.addEventListener("click", restart);
+  crisisLink.addEventListener("click", (e) => { e.preventDefault(); crisisCard(); });
+
+  // ---------- key dialog ----------
+  function openKeyDialog(){
+    keyInput.value = store.key || "";
+    keyDialog.showModal();
+    setTimeout(() => keyInput.focus(), 50);
+  }
+  document.getElementById("keySave").addEventListener("click", (e) => {
+    e.preventDefault();
+    const v = keyInput.value.trim();
+    if (!v) { keyInput.focus(); return; }
+    store.key = v;
+    keyDialog.close();
+    mode = "guided"; // force change to trigger setMode transition
+    setMode("ai");
+  });
+  document.getElementById("keyCancel").addEventListener("click", (e) => { e.preventDefault(); keyDialog.close(); });
+  document.getElementById("keyClear").addEventListener("click", (e) => {
+    e.preventDefault();
+    store.key = "";
+    keyInput.value = "";
+    keyInput.focus();
+  });
+  keyDialog.addEventListener("close", () => {
+    modeGuidedBtn.setAttribute("aria-pressed", mode === "guided");
+    modeAIBtn.setAttribute("aria-pressed", mode === "ai");
+  });
+
+  // ---------- boot ----------
+  runStageIntro();
+  setTimeout(() => input.focus(), 300);
+})();
+</script>
+</body>
+</html>
