@@ -405,8 +405,9 @@
   ];
 
   function softEmotion(){
-    const e = (data.emotion || "").toLowerCase().split(/[\s,]+/)[0];
-    return /^[a-z]+$/.test(e) ? "feeling" : "feeling"; // keep it soft & safe
+    const e = (data.emotion || "").toLowerCase().replace(/[^a-z\s,]/g, "").split(/[\s,]+/)[0];
+    // echo the person's own feeling word when it's a clean single word; else stay soft
+    return (e && e.length >= 2 && e.length <= 14) ? e : "feeling";
   }
 
   async function runStageIntro(){
